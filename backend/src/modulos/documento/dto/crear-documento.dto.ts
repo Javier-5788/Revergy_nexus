@@ -25,6 +25,9 @@ export class CrearDocumentoDto {
   categoria_id!: number;
 
   @IsInt()
+  hito_id!: number;
+
+  @IsInt()
   infraestructura_id!: number;
 
   @IsInt()

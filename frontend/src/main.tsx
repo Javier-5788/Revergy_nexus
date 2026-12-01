@@ -6,6 +6,7 @@ import { AuthProvider } from "./context/AuthContext";
 import theme from "./theme/theme";
 import "./index.css";
 import {ProyectoProvider} from "./context/ProyectoContext";
+import { DocumentExplorerProvider } from "./context/DocumentExplorerContext";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -13,7 +14,9 @@ createRoot(document.getElementById("root")!).render(
       <CssBaseline />
       <AuthProvider>
         <ProyectoProvider>
-          <App />
+          <DocumentExplorerProvider>
+            <App />
+          </DocumentExplorerProvider>
         </ProyectoProvider>
       </AuthProvider>
     </ThemeProvider>

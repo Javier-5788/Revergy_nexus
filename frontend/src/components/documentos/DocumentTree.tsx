@@ -1,7 +1,4 @@
-import {
-  Paper,
-} from "@mui/material";
-
+import { Paper } from "@mui/material";
 import {
   SimpleTreeView,
   TreeItem,
@@ -11,18 +8,46 @@ import type {
   Documento,
 } from "../../types/documento.types";
 
-import { construirArbol } from "../../utils/document-tree.util";
+import {
+  construirArbol,
+} from "../../utils/document-tree.util";
 
 type Props = {
   documentos: Documento[];
+
   onSelectDocumento: (
     documentoId: number,
+  ) => void;
+
+  onFiltrarHito?: (
+    hito: string,
+  ) => void;
+
+  onFiltrarInfraestructura?: (
+    infraestructura: string,
+  ) => void;
+
+  onFiltrarCategoria?: (
+    categoria: string,
+  ) => void;
+
+  onFiltrarTipo?: (
+    tipo: string,
+  ) => void;
+
+  onFiltrarChrono?: (
+    chrono: string,
   ) => void;
 };
 
 export default function DocumentTree({
   documentos,
   onSelectDocumento,
+  onFiltrarHito,
+  onFiltrarInfraestructura,
+  onFiltrarCategoria,
+  onFiltrarTipo,
+  onFiltrarChrono,
 }: Props) {
 
   const estructura =
@@ -34,8 +59,9 @@ export default function DocumentTree({
 
     <Paper
       sx={{
-        p: 2,
-        borderRadius: 3,
+        p: 1,
+        borderRadius: 2,
+        boxShadow: "none",
       }}
     >
 
@@ -44,56 +70,139 @@ export default function DocumentTree({
         {Object.entries(
           estructura,
         ).map(
-          ([categoria,
-            tipos]) => (
+          ([
+            hito,
+            infraestructuras,
+          ]) => (
 
             <TreeItem
-              key={categoria}
-              itemId={
-                categoria
-              }
-              label={
-                categoria
-              }
+              key={hito}
+              itemId={hito}
+              label={hito}
+              onClick={(e) => {
+                e.stopPropagation();
+                onFiltrarHito?.(
+                  hito,
+                );
+              }}
             >
 
               {Object.entries(
-                tipos,
+                infraestructuras,
               ).map(
-                ([tipo,
-                  docs]) => (
+                ([
+                  infraestructura,
+                  categorias,
+                ]) => (
 
                   <TreeItem
-                    key={
-                      `${categoria}-${tipo}`
-                    }
-                    itemId={
-                      `${categoria}-${tipo}`
-                    }
-                    label={tipo}
+                    key={`${hito}-${infraestructura}`}
+                    itemId={`${hito}-${infraestructura}`}
+                    label={infraestructura}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onFiltrarInfraestructura?.(
+                        infraestructura,
+                      );
+                    }}
                   >
 
-                    {docs.map(
-                      (
-                        documento,
-                      ) => (
+                    {Object.entries(
+                      categorias,
+                    ).map(
+                      ([
+                        categoria,
+                        tipos,
+                      ]) => (
 
                         <TreeItem
-                          key={
-                            documento.id_documento
-                          }
-                          itemId={
-                            documento.id_documento.toString()
-                          }
-                          label={
-                            documento.codigo_documento
-                          }
-                          onClick={() =>
-                            onSelectDocumento(
-                              documento.id_documento,
-                            )
-                          }
-                        />
+                          key={`${hito}-${infraestructura}-${categoria}`}
+                          itemId={`${hito}-${infraestructura}-${categoria}`}
+                          label={categoria}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onFiltrarCategoria?.(
+                              categoria,
+                            );
+                          }}
+                        >
+
+                          {Object.entries(
+                            tipos,
+                          ).map(
+                            ([
+                              tipo,
+                              docs,
+                            ]) => (
+
+                              <TreeItem
+                                key={`${categoria}-${tipo}`}
+                                itemId={`${categoria}-${tipo}`}
+                                label={tipo}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onFiltrarTipo?.(
+                                    tipo,
+                                  );
+                                }}
+                              >
+
+                                {docs.map(
+                                  ({
+                                    chrono,
+                                    documento,
+                                  }) => (
+
+                                    <TreeItem
+                                      key={
+                                        documento.id_documento
+                                      }
+                                      itemId={`doc-${documento.id_documento}`}
+                                      label={
+                                        chrono
+                                      }
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        onFiltrarChrono?.(
+                                          chrono,
+                                        );
+                                      }}
+                                    >
+
+                                      {documento.documento_version?.map(
+                                        (
+                                          version,
+                                        ) => (
+
+                                          <TreeItem
+                                            key={
+                                              version.id_doc_ver
+                                            }
+                                            itemId={`ver-${version.id_doc_ver}`}
+                                            label={`${version.version.codigo_version}-${version.revision.codigo_revision}`}
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+
+                                              onSelectDocumento(
+                                                documento.id_documento,
+                                              );
+                                            }}
+                                          />
+
+                                        ),
+                                      )}
+
+                                    </TreeItem>
+
+                                  ),
+                                )}
+
+                              </TreeItem>
+
+                            ),
+                          )}
+
+                        </TreeItem>
 
                       ),
                     )}

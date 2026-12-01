@@ -37,6 +37,7 @@ export default function ComentariosPage() {
     ) {
       return;
     }
+    const proyectoId = proyectoActivo.proyecto_id;
 
     async function cargar() {
 
@@ -45,7 +46,7 @@ export default function ComentariosPage() {
         const datos =
           await comentarioService
             .obtenerPorProyecto(
-              proyectoActivo.proyecto_id,
+              proyectoId,
             );
 
         setComentarios(datos);

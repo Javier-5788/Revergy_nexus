@@ -1,12 +1,26 @@
-import { Box, Divider, List, ListItemButton, ListItemIcon, ListItemText, Typography, } from "@mui/material";
+import {
+  Box,
+  Divider,
+  List,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Typography,
+} from "@mui/material";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import logoRevergy from "../../assets/1-revergy_cuadrado.jpg";
 import "../../App.css";
+import DocumentTree from "../documentos/DocumentTree";
+import { useProyecto } from "../../context/ProyectoContext";
+import type { Documento } from "../../types/documento.types";
+import { documentoService } from "../../services/documento.service";
+import { useDocumentExplorer } from "../../context/DocumentExplorerContext";
 
 const menuItems = [
   { label: "Mis proyectos", path: "/", icon: FolderOutlinedIcon },
@@ -23,6 +37,42 @@ type SidebarProps = {
 export default function Sidebar({ onNavigate }: SidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { proyectoActivo } = useProyecto();
+  const [documentos, setDocumentos] = useState<Documento[]>([]);
+  const {
+    seleccionarHito,
+    seleccionarInfraestructura,
+    seleccionarCategoria,
+    seleccionarTipo,
+    seleccionarChrono,
+  } = useDocumentExplorer();
+
+  useEffect(() => {
+    if (!proyectoActivo) {
+      setDocumentos([]);
+      return;
+    }
+
+    const proyectoId = proyectoActivo.proyecto_id;
+    let active = true;
+
+    async function cargarDocumentos() {
+      try {
+        const datos = await documentoService.obtenerPorProyecto(proyectoId);
+        if (active) {
+          setDocumentos(datos);
+        }
+      } catch (error) {
+        console.error("Error al cargar documentos:", error);
+      }
+    }
+
+    void cargarDocumentos();
+
+    return () => {
+      active = false;
+    };
+  }, [proyectoActivo]);
 
   return (
     <Box className="sidebar-root">
@@ -35,7 +85,7 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
           className="sidebar-logo"
         />
         <Typography variant="h6" className="sidebar-title">
-          <Box translate="no">REVERGY NEXUS</Box>
+          <Box translate="no">NEXUS</Box>
         </Typography>
         <Typography variant="body2" color="text.secondary" className="sidebar-subtitle">
           Gestión documental
@@ -52,14 +102,68 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
         PROYECTO
       </Typography>
 
+      <Typography
+        sx={{
+          px: 2,
+          py: 1,
+          fontWeight: 700,
+        }}
+      >
+        {proyectoActivo?.nombre_proyecto ?? "Sin proyecto seleccionado"}
+      </Typography>
+
+      {proyectoActivo && (
+        <Box
+          sx={{
+            px: 1,
+            py: 1,
+          }}
+        >
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{
+              px: 2,
+              pb: 1,
+              display: "block",
+              fontWeight: 700,
+            }}
+          >
+            EXPLORADOR DOCUMENTAL
+          </Typography>
+
+          <Box
+            sx={{
+              maxHeight: 350,
+              overflowY: "auto",
+              px: 1,
+            }}
+          >
+            <DocumentTree
+              documentos={documentos}
+              onSelectDocumento={(documentoId: number) => {
+                navigate(`/documentos/${documentoId}`);
+                onNavigate?.();
+              }}
+              onFiltrarHito={seleccionarHito}
+              onFiltrarInfraestructura={seleccionarInfraestructura}
+              onFiltrarCategoria={seleccionarCategoria}
+              onFiltrarTipo={seleccionarTipo}
+              onFiltrarChrono={seleccionarChrono}
+            />
+          </Box>
+        </Box>
+      )}
+
+      <Divider />
+
       <List className="sidebar-nav-list" disablePadding>
         {menuItems.map((item) => {
           const Icon = item.icon;
           const selected =
-  item.path === "/"
-    ? location.pathname === "/"
-    : location.pathname.startsWith(item.path);
-
+            item.path === "/"
+              ? location.pathname === "/"
+              : location.pathname.startsWith(item.path);
 
           return (
             <ListItemButton

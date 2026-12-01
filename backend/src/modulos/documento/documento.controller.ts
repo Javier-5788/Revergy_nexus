@@ -30,6 +30,22 @@ export class DocumentoController {
     );
   }
 
+  @Get(
+    "proyecto/:id/arbol",
+  )
+  obtenerArbol(
+    @Param(
+      "id",
+      ParseIntPipe,
+    )
+    proyectoId: number,
+  ) {
+    return this.documentoService
+      .obtenerArbol(
+        proyectoId,
+      );
+  }
+  
   @Get(":id")
   obtenerDocumentoPorId(
     @Param("id", ParseIntPipe) id: number,
@@ -52,21 +68,7 @@ export class DocumentoController {
   validarCodigoDocumento(@Body() dto: ValidarDocumentoDto) {
     return this.documentoService.validarNombreArchivo(dto.nombre_archivo);
   }
+
   
-@Get(
-  "proyecto/:id/arbol",
-)
-obtenerArbol(
-  @Param(
-    "id",
-    ParseIntPipe,
-  )
-  proyectoId: number,
-) {
-  return this.documentoService
-    .obtenerArbol(
-      proyectoId,
-    );
-}
 
 }

@@ -30,7 +30,7 @@ export class ComentarioDocumentoService {
       include: {
         usuario: true,
         estado_comentario: true,
-        categoria: true,
+        documento: { include: { categoria: true } },
       },
       orderBy: {
         fecha: 'desc',

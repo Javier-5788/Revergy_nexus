@@ -40,11 +40,21 @@ export class DocumentoService {
       include: {
         categoria: true,
         fase: true,
+        hito: true,
         infraestructura: true,
         tipo_documento: true,
         version: true,
         revision: true,
         estado_documento: true,
+        documento_version: {
+          include: {
+            version: true,
+            revision: true,
+          },
+          orderBy: {
+            fecha_carga: "desc",
+          },
+        },
       },
       orderBy: {
         fecha_creacion: "desc",
@@ -71,6 +81,7 @@ export class DocumentoService {
     return this.prisma.documento.findUnique({
       where: { id_documento: id },
       include: {
+        hito: true,
         categoria: true,
         fase: true,
         infraestructura: true,
@@ -78,14 +89,14 @@ export class DocumentoService {
         version: true,
         revision: true,
         estado_documento: true,
+
         documento_version: {
-          orderBy: { fecha_carga: "desc" },
           include: {
             version: true,
             revision: true,
-            usuario: {
-              select: { nombre_usuario: true },
-            },
+          },
+          orderBy: {
+            fecha_carga: "desc",
           },
         },
       },
@@ -115,6 +126,7 @@ export class DocumentoService {
         nombre_documento: dto.nombre_documento,
         tipo_documento_id: dto.tipo_documento_id,
         categoria_id: dto.categoria_id,
+        hito_id: dto.hito_id,
         infraestructura_id: dto.infraestructura_id,
         fase_id: dto.fase_id,
         version_id: dto.version_id,
@@ -168,6 +180,24 @@ export class DocumentoService {
           categoria: true,
 
           tipo_documento: true,
+
+          documento_version: {
+
+            include: {
+
+              version: true,
+
+              revision: true,
+
+            },
+
+            orderBy: {
+
+              fecha_carga: "desc",
+
+            },
+
+          },
 
         },
 

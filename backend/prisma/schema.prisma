@@ -67,6 +67,7 @@ model documento {
   nombre_documento          String                      @db.VarChar(255)
   tipo_documento_id         Int
   categoria_id              Int
+  hito_id                   Int
   infraestructura_id        Int
   fase_id                   Int
   version_id                Int
@@ -80,6 +81,7 @@ model documento {
   categoria                 categoria                   @relation(fields: [categoria_id], references: [id_categoria], map: "fk_doc_categoria")
   estado_documento          estado_documento            @relation(fields: [id_est_documento], references: [id_est_documento], map: "fk_doc_estado")
   fase                      fase                        @relation(fields: [fase_id], references: [id_fase], map: "fk_doc_fase")
+  hito                      hito                        @relation(fields: [hito_id], references: [id_hito], map: "fk_doc_hito")
   infraestructura           infraestructura             @relation(fields: [infraestructura_id], references: [id_infraestructura], map: "fk_doc_infraestructura")
   proyecto                  proyecto                    @relation(fields: [proyecto_id], references: [id_proyecto], onDelete: Cascade, map: "fk_doc_proyecto")
   usuario                   usuario?                    @relation(fields: [responsable_actual], references: [id_usuario], map: "fk_doc_responsable")
@@ -93,6 +95,7 @@ model documento {
   @@index([categoria_id], map: "idx_doc_categoria")
   @@index([id_est_documento], map: "idx_doc_estado")
   @@index([fase_id], map: "idx_doc_fase")
+  @@index([hito_id], map: "idx_doc_hito")
   @@index([infraestructura_id], map: "idx_doc_infraestructura")
   @@index([proyecto_id], map: "idx_doc_proyecto")
   @@index([responsable_actual], map: "idx_doc_responsable")
@@ -380,6 +383,8 @@ model hito {
   codigo_hito String            @unique(map: "codigo_hito") @db.VarChar(20)
   nombre_hito String            @db.VarChar(150)
   estado_hito hito_estado_hito? @default(Activo)
+
+  documento documento[]
 }
 
 model listado_maestro {
