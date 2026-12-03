@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import MainLayout from "../layouts/MainLayout";
 import LoginPage from "../pages/auth/LoginPage";
 import ComentariosPage from "../pages/comentarios/ComentariosPage";
@@ -10,10 +10,10 @@ import PrivateRoute from "./PrivateRoute";
 import PublicRoute from "./PublicRoute";
 import ProyectoActivoRoute from "./ProyectoActivoRoute";
 import DocumentoDetallePage from "../pages/documentos/DocumentoDetallePage";
+import ProyectoConfiguracionPage from "../pages/configuracion/ProyectoConfiguracionPage";
 
 export default function AppRoutes() {
   return (
-    <BrowserRouter>
       <Routes>
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<LoginPage />} />
@@ -28,10 +28,11 @@ export default function AppRoutes() {
               <Route path="comentarios" element={<ComentariosPage />} />
               <Route path="tmt" element={<TmtPage />} />
               <Route path="documentos/:id" element={<DocumentoDetallePage />} />
+              <Route path="configuracion" element={<ProyectoConfiguracionPage />} />
             </Route>
           </Route>
         </Route>
       </Routes>
-    </BrowserRouter>
+    
   );
 }

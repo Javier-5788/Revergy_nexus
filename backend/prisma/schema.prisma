@@ -26,10 +26,12 @@ model auditoria {
 
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 model categoria {
-  id_categoria     Int         @id @default(autoincrement())
-  codigo_categoria String      @unique(map: "uk_codigo_categoria") @db.VarChar(50)
-  nombre_categoria String      @db.VarChar(150)
-  documento        documento[]
+  id_categoria     Int    @id @default(autoincrement())
+  codigo_categoria String @unique(map: "uk_codigo_categoria") @db.VarChar(50)
+  nombre_categoria String @db.VarChar(150)
+
+  proyecto_categoria proyecto_categoria[]
+  documento          documento[]
 }
 
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
@@ -169,10 +171,11 @@ model estado_documento {
 
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 model fase {
-  id_fase     Int         @id @default(autoincrement())
-  codigo_fase String      @unique(map: "uk_codigo_fase") @db.VarChar(50)
-  nombre_fase String      @db.VarChar(150)
-  documento   documento[]
+  id_fase       Int             @id @default(autoincrement())
+  codigo_fase   String          @unique(map: "uk_codigo_fase") @db.VarChar(50)
+  nombre_fase   String          @db.VarChar(150)
+  proyecto_fase proyecto_fase[]
+  documento     documento[]
 }
 
 model historial_comentario {
@@ -217,7 +220,9 @@ model infraestructura {
   codigo_infraestructura String                                 @unique(map: "uk_codigo_infraestructura") @db.VarChar(50)
   nombre_infraestructura String                                 @db.VarChar(150)
   estado_infraestructura infraestructura_estado_infraestructura @default(Activo)
-  documento              documento[]
+
+  proyecto_infraestructura proyecto_infraestructura[]
+  documento                documento[]
 }
 
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
@@ -240,6 +245,14 @@ model proyecto {
   proyecto_componentes_codigo proyecto_componentes_codigo[]
   proyectos_entregable        proyectos_entregable[]
   usuario_proyecto            usuario_proyecto[]
+  codigo_separador            String                        @default("-") @db.VarChar(5)
+  proyecto_hito               proyecto_hito[]
+  proyecto_infraestructura    proyecto_infraestructura[]
+  proyecto_categoria          proyecto_categoria[]
+  proyecto_tipo_documento     proyecto_tipo_documento[]
+  proyecto_version            proyecto_version[]
+  proyecto_revision           proyecto_revision[]
+  proyecto_fase               proyecto_fase[]
 
   @@index([empresa_cliente_id], map: "idx_proyecto_cliente")
   @@index([empresa_contratista_id], map: "idx_proyecto_contratista")
@@ -282,9 +295,11 @@ model proyectos_entregable {
 
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 model revision {
-  id_revision       Int                 @id @default(autoincrement())
-  codigo_revision   String              @unique(map: "uk_codigo_revision") @db.VarChar(20)
-  orden_revision    Int
+  id_revision     Int    @id @default(autoincrement())
+  codigo_revision String @unique(map: "uk_codigo_revision") @db.VarChar(20)
+  orden_revision  Int
+
+  proyecto_revision proyecto_revision[]
   documento         documento[]
   documento_version documento_version[]
 }
@@ -299,11 +314,12 @@ model rol {
 
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 model tipo_documento {
-  id_tipo_documento Int          @id @default(autoincrement())
-  codigo_documento  String       @unique(map: "uk_codigo_tipo_doc") @db.VarChar(10)
-  nombre_documento  String       @db.VarChar(150)
-  documento         documento[]
-  entregable        entregable[]
+  id_tipo_documento       Int                       @id @default(autoincrement())
+  codigo_documento        String                    @unique(map: "uk_codigo_tipo_doc") @db.VarChar(10)
+  nombre_documento        String                    @db.VarChar(150)
+  documento               documento[]
+  entregable              entregable[]
+  proyecto_tipo_documento proyecto_tipo_documento[]
 }
 
 model tipo_rol_empresa {
@@ -370,10 +386,12 @@ model usuario_proyecto {
 
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 model version {
-  id_version        Int                 @id @default(autoincrement())
-  codigo_version    String              @unique(map: "uk_codigo_version") @db.VarChar(20)
-  orden_version     Int
-  es_final          Boolean             @default(false)
+  id_version     Int     @id @default(autoincrement())
+  codigo_version String  @unique(map: "uk_codigo_version") @db.VarChar(20)
+  orden_version  Int
+  es_final       Boolean @default(false)
+
+  proyecto_version  proyecto_version[]
   documento         documento[]
   documento_version documento_version[]
 }
@@ -384,7 +402,8 @@ model hito {
   nombre_hito String            @db.VarChar(150)
   estado_hito hito_estado_hito? @default(Activo)
 
-  documento documento[]
+  proyecto_hito proyecto_hito[]
+  documento     documento[]
 }
 
 model listado_maestro {
@@ -410,6 +429,90 @@ model validacion_documento {
   mensaje            String?                        @db.Text
   usuario_validacion Int?
   fecha_validacion   DateTime?                      @default(now()) @db.DateTime(0)
+}
+
+model proyecto_hito {
+  id_proyecto_hito Int @id @default(autoincrement())
+
+  proyecto_id Int
+  hito_id     Int
+
+  proyecto proyecto @relation(fields: [proyecto_id], references: [id_proyecto])
+  hito     hito     @relation(fields: [hito_id], references: [id_hito])
+
+  @@unique([proyecto_id, hito_id])
+}
+
+model proyecto_infraestructura {
+  id_proyecto_infraestructura Int @id @default(autoincrement())
+
+  proyecto_id        Int
+  infraestructura_id Int
+
+  proyecto        proyecto        @relation(fields: [proyecto_id], references: [id_proyecto])
+  infraestructura infraestructura @relation(fields: [infraestructura_id], references: [id_infraestructura])
+
+  @@unique([proyecto_id, infraestructura_id])
+}
+
+model proyecto_categoria {
+  id_proyecto_categoria Int @id @default(autoincrement())
+
+  proyecto_id  Int
+  categoria_id Int
+
+  proyecto  proyecto  @relation(fields: [proyecto_id], references: [id_proyecto])
+  categoria categoria @relation(fields: [categoria_id], references: [id_categoria])
+
+  @@unique([proyecto_id, categoria_id])
+}
+
+model proyecto_tipo_documento {
+  id_proyecto_tipo_doc Int @id @default(autoincrement())
+
+  proyecto_id       Int
+  tipo_documento_id Int
+
+  proyecto       proyecto       @relation(fields: [proyecto_id], references: [id_proyecto])
+  tipo_documento tipo_documento @relation(fields: [tipo_documento_id], references: [id_tipo_documento])
+
+  @@unique([proyecto_id, tipo_documento_id])
+}
+
+model proyecto_version {
+  id_proyecto_version Int @id @default(autoincrement())
+
+  proyecto_id Int
+  version_id  Int
+
+  proyecto proyecto @relation(fields: [proyecto_id], references: [id_proyecto])
+  version  version  @relation(fields: [version_id], references: [id_version])
+
+  @@unique([proyecto_id, version_id])
+}
+
+model proyecto_revision {
+  id_proyecto_revision Int @id @default(autoincrement())
+
+  proyecto_id Int
+  revision_id Int
+
+  proyecto proyecto @relation(fields: [proyecto_id], references: [id_proyecto])
+  revision revision @relation(fields: [revision_id], references: [id_revision])
+
+  @@unique([proyecto_id, revision_id])
+}
+
+model proyecto_fase {
+  id_proyecto_fase Int @id @default(autoincrement())
+
+  proyecto_id Int
+  fase_id     Int
+
+  proyecto proyecto @relation(fields: [proyecto_id], references: [id_proyecto])
+  fase     fase     @relation(fields: [fase_id], references: [id_fase])
+
+  @@unique([proyecto_id, fase_id])
 }
 
 enum tmt_detalle_tipo_registro {

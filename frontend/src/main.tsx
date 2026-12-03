@@ -7,6 +7,7 @@ import theme from "./theme/theme";
 import "./index.css";
 import {ProyectoProvider} from "./context/ProyectoContext";
 import { DocumentExplorerProvider } from "./context/DocumentExplorerContext";
+import { BrowserRouter } from "react-router-dom";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -15,7 +16,9 @@ createRoot(document.getElementById("root")!).render(
       <AuthProvider>
         <ProyectoProvider>
           <DocumentExplorerProvider>
-            <App />
+            <BrowserRouter>
+              <App />
+            </BrowserRouter>
           </DocumentExplorerProvider>
         </ProyectoProvider>
       </AuthProvider>

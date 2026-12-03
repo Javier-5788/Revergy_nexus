@@ -10,12 +10,13 @@ import { CatalogosModule } from './modulos/catalogos/catalogos.module';
 import { DocumentoModule } from './modulos/documento/documento.module';
 import { DocumentoVersionModule } from './modulos/documento-version/documento-version.module';
 import { ComentarioDocumentoModule } from './modulos/comentario-documento/comentario-documento.module';
-
+import { ConfiguracionProyectoModule } from './modulos/configuracion-proyecto/configuracion-proyecto.module';
 
 @Module({
   imports: [
     PrismaModule,
     UsuarioModule,
+    ConfiguracionProyectoModule,
     EmpresaModule,
     AutenticacionModule,
     ProyectoModule,
